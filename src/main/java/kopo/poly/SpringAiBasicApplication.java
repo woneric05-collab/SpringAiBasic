@@ -2,8 +2,10 @@ package kopo.poly;
 
 import kopo.poly.dto.OcrDTO;
 import kopo.poly.dto.NlpDTO;
+import kopo.poly.dto.StudentDTO;
 import kopo.poly.service.IOcrService;
 import kopo.poly.service.INlpService;
+import kopo.poly.service.IStudentService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.CommandLineRunner;
@@ -20,6 +22,7 @@ public class SpringAiBasicApplication implements CommandLineRunner {
 
     private final IOcrService ocrService;
     private final INlpService nlpService;
+    private final IStudentService studentService; // 추가
 
     public static void main(String[] args) {
         SpringApplication.run(SpringAiBasicApplication.class, args);
@@ -27,9 +30,9 @@ public class SpringAiBasicApplication implements CommandLineRunner {
 
     @Override
     public void run(String... args) throws Exception {
-        log.info("스프링 부트 프로그램 시작!");
+        log.info("스프핑 부트 프로그램 시작!");
 
-
+        /* -------------------------------------------------------------
         ClassPathResource resource = new ClassPathResource("image/sample01.png");
         String filePath = resource.getFile().getAbsolutePath();
 
@@ -41,35 +44,34 @@ public class SpringAiBasicApplication implements CommandLineRunner {
 
         log.info("▶ 이미지 글자 추출 성공!");
 
-
         NlpDTO nNlpDTO = new NlpDTO();
         nNlpDTO.setText(ocrResult);
 
         NlpDTO rNlpDTO = nlpService.getNouns(nNlpDTO);
         List<String> nouns = rNlpDTO.getNouns();
+        ------------------------------------------------------------- */
 
 
-        Map<String, Integer> wordCountMap = new HashMap<>();
 
-         for (String noun : nouns) {
-            if (noun.length() > 1) {
-                wordCountMap.put(noun, wordCountMap.getOrDefault(noun, 0) + 1);
-            }
+        log.info("학생 등록 실습 시작!");
+
+        StudentDTO pDTO = new StudentDTO();
+        pDTO.setUserId("20260001");
+        pDTO.setUserName("이재명");
+        pDTO.setEmail("gildong@kopo.ac.kr");
+        pDTO.setAddr("서울시 성남시");
+
+        studentService.insertStudent(pDTO);
+
+        List<StudentDTO> rList = studentService.getStudentList();
+
+        for (StudentDTO dto : rList) {
+            log.info("학번 : " + dto.getUserId());
+            log.info("이름 : " + dto.getUserName());
+            log.info("이메일 : " + dto.getEmail());
+            log.info("주소 : " + dto.getAddr());
         }
 
-
-        List<Map.Entry<String, Integer>> wordList = new ArrayList<>(wordCountMap.entrySet());
-        wordList.sort((o1, o2) -> o2.getValue().compareTo(o1.getValue()));
-
-
-        log.info("========================================");
-        log.info("★ 뉴스 기사 내 단어 빈도수 TOP 10 ★");
-        log.info("========================================");
-        int rank = 1;
-        for (Map.Entry<String, Integer> entry : wordList) {
-            log.info(rank + "위 : " + entry.getKey() + " (등장 횟수: " + entry.getValue() + "회)");
-            if (rank++ >= 10) break;
-        }
-        log.info("========================================");
+        log.info("학생 등록 실습 종료!");
     }
 }
